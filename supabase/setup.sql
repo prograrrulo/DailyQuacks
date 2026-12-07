@@ -7,6 +7,10 @@ create table if not exists public.favoritos (
   updated_at timestamptz not null default now()
 );
 
+-- Solo las personas con sesión iniciada pueden usar la tabla (las de sin cuenta, no).
+grant select, insert, update on public.favoritos to authenticated;
+revoke all on public.favoritos from anon;
+
 -- Cada persona solo puede ver y cambiar su propia fila.
 alter table public.favoritos enable row level security;
 
