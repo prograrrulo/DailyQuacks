@@ -168,7 +168,6 @@ dialog input:focus-visible{outline:3px solid var(--beak);outline-offset:1px}
         <div class="pw"><input id="pass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button type="button" id="pwShow">Ver</button></div>
       </div>
       <div class="links">
-        <button type="button" class="link" id="toggleOtp">Prefiero entrar con un código por correo, sin contraseña</button>
         <button type="button" class="link" id="forgot">¿Has olvidado la contraseña?</button>
       </div>
     </div>
@@ -293,15 +292,10 @@ const emailIn = $('email'), passIn = $('pass'), codeIn = $('code'), newPassIn = 
 const msg = $('loginMsg'), go = $('loginGo');
 const isWeb = location.protocol.startsWith('http');
 const here = () => isWeb ? location.href.split('#')[0] : undefined;
-// Proveedores que Supabase puede tener activados. Solo se muestran los que actives en tu proyecto.
-const PROVIDERS = {
-  google:['Google','#ea4335','G'], apple:['Apple','#000','A'], github:['GitHub','#24292f','GH'], discord:['Discord','#5865f2','D'],
-  azure:['Microsoft','#0078d4','M'], facebook:['Facebook','#1877f2','f'], twitter:['X','#000','X'], gitlab:['GitLab','#fc6d26','GL'],
-  twitch:['Twitch','#9146ff','T'], spotify:['Spotify','#1db954','S'], slack_oidc:['Slack','#4a154b','S'], notion:['Notion','#000','N'],
-  bitbucket:['Bitbucket','#0052cc','B'], figma:['Figma','#a259ff','F'], zoom:['Zoom','#0b5cff','Z'], kakao:['Kakao','#3a1d1d','K'],
-};
-// Estado del cuadro: mode = entrar o crear cuenta; otp = sin contraseña; step = main | code | newpass.
-const ui = { mode:'signin', otp:false, step:'main', codeType:'email' };
+// Formas de entrar: Google (cuando esté activado en Supabase) o correo y contraseña.
+const PROVIDERS = { google:['Google','#ea4335','G'] };
+// Estado del cuadro: mode = entrar o crear cuenta; step = main | code (confirmar correo o recuperar) | newpass.
+const ui = { mode:'signin', step:'main', codeType:'signup' };
 
 const toast = t => { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('on'), 3500); };
 const setMsg = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
@@ -337,27 +331,25 @@ const setUser = async u => {
 };
 
 const drawDialog = () => {
-  const { mode, otp, step } = ui, up = mode === 'signup';
+  const { mode, step } = ui, up = mode === 'signup';
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.mode === mode);
   $('tabs').hidden = step !== 'main';
   $('stepMain').hidden = step !== 'main';
   $('stepCode').hidden = step !== 'code';
   $('stepNewPass').hidden = step !== 'newpass';
-  $('pwBox').hidden = otp;
-  $('forgot').hidden = up || otp;
-  $('toggleOtp').textContent = otp ? 'Prefiero usar contraseña' : `Prefiero ${up ? 'crearla' : 'entrar'} con un código por correo, sin contraseña`;
+  $('forgot').hidden = up;
   passIn.autocomplete = up ? 'new-password' : 'current-password';
   $('provs').hidden = $('orLine').hidden = !$('provs').children.length;
   $('loginIntro').textContent =
     step === 'code' ? `Te hemos enviado un correo a ${sentTo}. ${isWeb ? 'Pulsa el enlace que trae o escribe aquí el código.' : 'Escribe aquí el código que trae.'}`
     : step === 'newpass' ? 'Elige tu nueva contraseña.'
-    : up ? 'Créala como prefieras: con una cuenta que ya tengas, con contraseña o con un código por correo.'
+    : up ? ($('provs').children.length ? 'Créala con tu cuenta de Google o con tu correo y una contraseña.' : 'Créala con tu correo y una contraseña.')
     : 'Entra para tener tus favoritos en todos tus dispositivos.';
   go.textContent = step === 'code' ? 'Confirmar' : step === 'newpass' ? 'Guardar contraseña'
-    : otp ? 'Enviarme el código' : up ? 'Crear cuenta' : 'Entrar';
+    : up ? 'Crear cuenta' : 'Entrar';
 };
 const openDialog = (step = 'main') => {
-  Object.assign(ui, { step, otp: false });
+  ui.step = step;
   setMsg(''); drawDialog();
   if (!dlg.open) dlg.showModal();
   (step === 'newpass' ? newPassIn : emailIn).focus();
@@ -398,7 +390,6 @@ $('tabs').addEventListener('click', e => {
   const b = e.target.closest('[data-mode]'); if (!b) return;
   ui.mode = b.dataset.mode; setMsg(''); drawDialog();
 });
-$('toggleOtp').addEventListener('click', () => { ui.otp = !ui.otp; setMsg(''); drawDialog(); });
 $('back').addEventListener('click', () => { ui.step = 'main'; setMsg(''); drawDialog(); });
 $('pwShow').addEventListener('click', () => {
   const show = passIn.type === 'password'; passIn.type = show ? 'text' : 'password';
@@ -441,12 +432,6 @@ form.addEventListener('submit', async e => {
     }
     const email = emailIn.value.trim(), password = passIn.value;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg('Escribe un correo válido.', true); return; }
-    if (ui.otp) {
-      setMsg('Enviando…');
-      const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: here(), shouldCreateUser: true } });
-      if (error) { setMsg(errText(error, 'No se pudo enviar el correo.'), true); return; }
-      toCode('email', email); return;
-    }
     if (password.length < 6) { setMsg('La contraseña necesita al menos 6 caracteres.', true); return; }
     setMsg(ui.mode === 'signup' ? 'Creando tu cuenta…' : 'Entrando…');
     if (ui.mode === 'signup') {

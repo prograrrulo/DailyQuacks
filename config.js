@@ -5,6 +5,6 @@
 //            los protegen las reglas de supabase/setup.sql. NUNCA pongas aquí la "service_role" ni la "secret".
 // Si los dejas vacíos, la web funciona igual y guarda los favoritos solo en el navegador.
 window.DQ_SUPABASE = {
-  url: '',
-  anonKey: '',
+  url: 'https://vtpvbmdfketqdkotnmes.supabase.co',
+  anonKey: 'sb_publishable_5jasmuczhMHnAKNaq1lOPg_tHErrx2G',
 };
