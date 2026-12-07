@@ -3,7 +3,7 @@
 {
 const GAMES = window.DQ_GAMES || [];
 const TAG_ORDER = ['Palabras','Geografía','Cultura','Números','Lógica','Historia','Cine y TV','Música','Arte','Deportes','Videojuegos','Naturaleza'];
-const DEFAULT_FAVS = ['krillion','duotrigordle','globle'];
+const DEFAULT_FAVS = []; // nadie empieza con juegos marcados: cada cual elige los suyos
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -32,12 +32,13 @@ const thumb = g => g.img
 const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const card = (g, played) => {
   const fav = favs.includes(g.id);
-  return `<article class="card${played.includes(g.id) ? ' played' : ''}">
+  const res = DQ.resultLabel ? DQ.resultLabel(g.id) : ''; // tu resultado de hoy, si lo guardaste
+  return `<article class="card${played.includes(g.id) || res ? ' played' : ''}${res ? ' scored' : ''}">
     <a class="hit" href="${esc(g.url)}" target="_blank" rel="noopener" data-id="${esc(g.id)}" aria-label="Jugar a ${esc(g.name)}"></a>
     <button class="star" data-fav="${esc(g.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de' : 'Añadir a'} mis juegos: ${esc(g.name)}">${star}</button>
     ${thumb(g)}
     <div class="body">
-      <div class="name"><h3>${esc(g.name)}</h3><span class="done">Jugado hoy</span></div>
+      <div class="name"><h3>${esc(g.name)}</h3><span class="done">${res ? esc(res) : 'Jugado hoy'}</span></div>
       <p class="desc">${esc(g.desc)}</p>
       <div class="tags">${g.lang === 'ES' ? '<span class="tag lang">Español</span>' : ''}${g.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
     </div>
@@ -85,6 +86,7 @@ document.querySelector('main').addEventListener('click', e => {
   if (a) {
     const ids = playedNow(); if (!ids.includes(a.dataset.id)) ids.push(a.dataset.id);
     save('dq-played', {day, ids}); a.closest('.card').classList.add('played');
+    if (DQ.onPlay) DQ.onPlay(a.dataset.id);
   }
 });
 
@@ -94,6 +96,9 @@ const DQ = window.DQ = {
   setFavs: list => { favs = Array.isArray(list) ? list.filter(id => GAMES.some(g => g.id === id)) : []; render(); },
   localFavs: () => load('dq-favs', DEFAULT_FAVS),
   onFavsChange: null, // js/cuentas.js lo usa para guardar en la cuenta
+  resultLabel: null,  // js/resultados.js: texto de tu resultado de hoy en un juego
+  onPlay: null,       // js/resultados.js: se ha abierto un juego
+  today: () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; },
 };
 
 drawChips(); render();

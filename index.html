@@ -144,7 +144,47 @@ dialog.wide{width:min(560px,calc(100vw - 32px))}
 .fgames .mini{min-height:30px;font-size:13px}
 .search2{position:relative}
 .amigos-scroll{max-height:min(60vh,520px);overflow:auto;margin:0 -6px;padding:0 6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rkhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.rkhead .hint{margin-bottom:12px}
+.rkctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+select:focus-visible,textarea:focus-visible{outline:3px solid var(--beak);outline-offset:1px}
+.rktabs{margin:0;min-width:260px}.rktabs{grid-template-columns:repeat(3,1fr)}
+.rkbody{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 14px}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:28px auto 1fr auto;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.rank li:last-child{border-bottom:0}
+.rank .pos,.rktable .pos{font:700 18px Fredoka,sans-serif;color:var(--soft);text-align:center}
+.rank li:first-child .pos{color:#e8a400}
+.rank .nm{display:flex;flex-direction:column;min-width:0}.rank .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .nm small{color:var(--soft);font-size:13px}
+.rank .sc{font:700 18px Fredoka,sans-serif;white-space:nowrap}
+.rank li.yo,.rktable tr.yo{background:color-mix(in srgb,var(--duck) 18%,transparent);border-radius:12px}
+.rktable{width:100%;border-collapse:collapse}
+.rktable th{font-size:13px;color:var(--soft);text-align:left;padding:6px;font-weight:700}
+.rktable td{padding:8px 6px;border-top:1px solid var(--line)}
+.rktable .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rktable th:nth-child(n+3){text-align:right}
+.who2{display:flex;align-items:center;gap:8px}
+.small2{font-size:13px;color:var(--soft);margin:8px 0 2px}
+.card.scored .done{background:var(--ink);color:var(--bg)}
+textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:12px;resize:vertical}
+.resgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+.resgrid select{width:100%;margin-bottom:14px;background:var(--bg)}
+dialog label small{font-weight:400;color:var(--soft)}
+.check{display:flex!important;align-items:center;gap:8px;font-weight:600!important;margin:-4px 0 12px}
+.check input{width:20px;height:20px;min-height:0;margin:0}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pick{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px 4px 5px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Nunito,sans-serif;cursor:pointer}
+.pick[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.pick:focus-visible{outline:3px solid var(--beak);outline-offset:2px}
+.resbar{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:15;width:min(620px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;
+  background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:12px 12px 12px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.resbar p{margin:0;flex:1;font-weight:600}
+.resbar .x{width:40px;height:40px;border:0;background:none;color:var(--soft);font-size:24px;cursor:pointer;border-radius:10px}
 @media(max-width:600px){.top{flex-wrap:wrap}.acct{margin-left:0;width:100%;justify-content:flex-start}.menu{right:auto;left:0}
+  .resbar{flex-wrap:wrap}.rktabs{min-width:0;width:100%}
   .person{grid-template-columns:auto 1fr}.acts{grid-column:1/-1;justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
@@ -181,6 +221,22 @@ dialog.wide{width:min(560px,calc(100vw - 32px))}
     <h2>Mis juegos</h2>
     <p class="hint" id="mineHint">Los que juegas cada día. Pulsa la estrella de cualquier juego para añadirlo o quitarlo.</p>
     <div class="grid" id="gridMine"></div>
+  </section>
+  <section id="ranking" hidden>
+    <div class="rkhead">
+      <div><h2>Clasificación</h2><p class="hint">Pega el resultado que copia el botón "Compartir" de cada juego y compite con tus amigos.</p></div>
+      <button class="btn" id="pasteBtn">Pegar resultado</button>
+    </div>
+    <div class="rkctrl">
+      <label class="sr" for="rkGame">Juego</label>
+      <select id="rkGame"></select>
+      <div class="tabs rktabs" id="rkPeriod" role="tablist" aria-label="Periodo">
+        <button type="button" role="tab" data-p="hoy" aria-selected="true">Hoy</button>
+        <button type="button" role="tab" data-p="semana" aria-selected="false">Semana</button>
+        <button type="button" role="tab" data-p="mes" aria-selected="false">Mes</button>
+      </div>
+    </div>
+    <div id="rkBody" class="rkbody" aria-live="polite"></div>
   </section>
   <section id="all">
     <h2 id="allTitle">Descubre más</h2>
@@ -285,11 +341,44 @@ dialog.wide{width:min(560px,calc(100vw - 32px))}
   <div class="row" style="margin-top:16px"><button type="button" class="btn" id="amigosCerrar">Cerrar</button></div>
 </dialog>
 
+<dialog id="resDlg" class="wide" aria-labelledby="resTitle">
+  <form id="resForm" novalidate>
+    <h2 id="resTitle">Guardar resultado</h2>
+    <p>En el juego, pulsa "Compartir" y pega aquí lo que se copia. Detectamos el juego y la puntuación; revísalos antes de guardar.</p>
+    <label for="resText">Texto del resultado</label>
+    <textarea id="resText" rows="4" placeholder="Pega aquí (Ctrl+V)…"></textarea>
+    <div class="resgrid">
+      <div><label for="resGame">Juego</label><select id="resGame"></select></div>
+      <div><label for="resScore">Puntuación <small id="resUnit"></small></label><input id="resScore" autocomplete="off"></div>
+    </div>
+    <label class="check" id="failRow"><input type="checkbox" id="resFail"> No lo conseguí</label>
+    <div class="resgrid">
+      <div><label for="resDate">Día del reto</label><input id="resDate" type="date"></div>
+    </div>
+    <label>Jugamos juntos <small>(opcional: el resultado contará también para ellos)</small></label>
+    <div class="picks" id="resCon"></div>
+    <p class="msg" id="resMsg" role="status"></p>
+    <div class="row">
+      <button type="button" class="link" id="resDel" hidden>Borrar mi resultado de hoy</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn ghost" id="resCancel">Cancelar</button>
+      <button type="submit" class="btn" id="resGo">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="resbar" id="resBar" hidden role="status">
+  <p id="resBarText"></p>
+  <button class="btn" id="resBarGo">Guardar resultado</button>
+  <button class="x" id="resBarClose" aria-label="Cerrar aviso">×</button>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
 <script src="games.js"></script>
 <script src="js/app.js"></script>
 <script src="js/cuentas.js"></script>
+<script src="js/resultados.js"></script>
 </body>
 </html>

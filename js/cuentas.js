@@ -31,6 +31,9 @@ const errText = (error, fallback) => {
   return fallback + (error.message ? ` (${error.message})` : '');
 };
 
+// Avisa a js/resultados.js de que cambió la sesión, el perfil o los amigos.
+const emit = () => document.dispatchEvent(new CustomEvent('dq:sesion'));
+
 // ---------- Avatares ----------
 const COLORS = ['#2a9d8f','#e76f51','#457b9d','#9b5de5','#f4a261','#e63946','#1d3557','#06a77d'];
 const colorOf = s => COLORS[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
@@ -121,11 +124,12 @@ const setUser = async u => {
     const ok = await loadPerfil();
     renderAcct();
     if (ok && !perfil) openPerfil(true); // primera vez: elegir nickname y foto
-    loadRel().then(renderAcct);
+    emit();
+    loadRel().then(() => { renderAcct(); emit(); });
   } else {
     DQ.onFavsChange = null;
     DQ.setFavs(DQ.localFavs());
-    renderAcct();
+    renderAcct(); emit();
   }
 };
 
@@ -321,7 +325,7 @@ $('perfilForm').addEventListener('submit', async e => {
     }
     perfil = data;
     cleanOldAvatars(avatar_url);
-    pDlg.close(); renderAcct();
+    pDlg.close(); renderAcct(); emit();
     toast(pFirst ? `¡Hola, ${nickname}!` : 'Cuenta actualizada.');
   } finally { btn.disabled = false; }
 });
@@ -432,7 +436,7 @@ aDlg.addEventListener('click', async e => {
   if (error) toast(error.code === '23505' ? 'Ya había una solicitud entre vosotros.' : errText(error, 'No se pudo completar.'));
   else if (b.dataset.pedir) toast('Solicitud enviada.');
   else if (b.dataset.aceptar) toast('¡Ahora sois amigos!');
-  await loadRel(); drawAmigos(); renderAcct();
+  await loadRel(); drawAmigos(); renderAcct(); emit();
 });
 const showFavs = async (li, id) => {
   const box = li.querySelector('.fav');
@@ -453,6 +457,12 @@ aDlg.addEventListener('click', e => {
 });
 // Al volver a la pestaña, mira si hay solicitudes nuevas.
 window.addEventListener('focus', () => { if (user && perfil) loadRel().then(renderAcct); });
+
+// Lo que js/resultados.js necesita de la sesión.
+DQ.cuenta = {
+  sb: () => sb, user: () => user, perfil: () => perfil, amigos: () => rel.amigos,
+  avatar, toast, errText, openPerfil, openAmigos,
+};
 
 // ---------- Arranque ----------
 const init = () => {
