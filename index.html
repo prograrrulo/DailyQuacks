@@ -18,6 +18,7 @@
   --duck:#ffc93c;--beak:#ff8a3d;--line:light-dark(#cfe5e2,#24555a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
 header{background:var(--water)}
@@ -85,6 +86,20 @@ dialog input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-rad
 dialog input:focus-visible{outline:3px solid var(--beak);outline-offset:1px}
 #code{letter-spacing:.3em;font-weight:700;text-align:center}
 .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:18px}
+.tabs button{font:700 15px/1 Nunito,sans-serif;min-height:42px;border:0;border-radius:11px;background:none;color:var(--soft);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.tabs button:focus-visible,.link:focus-visible,.prov:focus-visible{outline:3px solid var(--beak);outline-offset:2px}
+.provs{display:grid;gap:8px;margin-bottom:6px}
+.prov{display:flex;align-items:center;justify-content:center;gap:10px;font:700 15px/1 Nunito,sans-serif;min-height:46px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.prov i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px;margin:12px 0}
+.or::before,.or::after{content:"";flex:1;height:2px;background:var(--line)}
+.link{background:none;border:0;padding:6px 0;font:600 15px/1.3 Nunito,sans-serif;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.links{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:-4px 0 12px}
+.pw{position:relative}.pw input{padding-right:56px}
+.pw button{position:absolute;right:6px;top:4px;height:40px;padding:0 10px;border:0;background:none;color:var(--soft);font:700 13px Nunito,sans-serif;cursor:pointer}
+.note{font-size:14px}
 .msg{min-height:1.5em;font-size:15px;margin:0 0 10px}
 .msg.err{color:#c0392b}
 .toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:10;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
@@ -136,20 +151,43 @@ dialog input:focus-visible{outline:3px solid var(--beak);outline-offset:1px}
 
 <dialog id="login" aria-labelledby="loginTitle">
   <form id="loginForm" novalidate>
-    <h2 id="loginTitle">Entra con tu correo</h2>
-    <p id="loginIntro">Te enviamos un correo para entrar, sin contraseña. Tus favoritos quedarán guardados en tu cuenta.</p>
-    <div id="stepEmail">
-      <label for="email">Correo electrónico</label>
-      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required>
+    <h2 id="loginTitle">Tu cuenta</h2>
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" role="tab" data-mode="signin" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" data-mode="signup" aria-selected="false">Crear cuenta</button>
     </div>
+    <p id="loginIntro"></p>
+
+    <div id="stepMain">
+      <div class="provs" id="provs"></div>
+      <div class="or" id="orLine" hidden>o con tu correo</div>
+      <label for="email">Correo electrónico</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com">
+      <div id="pwBox">
+        <label for="pass">Contraseña</label>
+        <div class="pw"><input id="pass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button type="button" id="pwShow">Ver</button></div>
+      </div>
+      <div class="links">
+        <button type="button" class="link" id="toggleOtp">Prefiero entrar con un código por correo, sin contraseña</button>
+        <button type="button" class="link" id="forgot">¿Has olvidado la contraseña?</button>
+      </div>
+    </div>
+
     <div id="stepCode" hidden>
       <label for="code">Código del correo</label>
       <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+      <div class="links"><button type="button" class="link" id="back">Volver</button></div>
     </div>
+
+    <div id="stepNewPass" hidden>
+      <label for="newpass">Nueva contraseña</label>
+      <input id="newpass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+    </div>
+
     <p class="msg" id="loginMsg" role="status"></p>
     <div class="row">
       <button type="button" class="btn ghost" id="loginCancel">Cancelar</button>
-      <button type="submit" class="btn" id="loginGo">Enviarme el correo</button>
+      <button type="submit" class="btn" id="loginGo">Entrar</button>
     </div>
   </form>
 </dialog>
@@ -249,10 +287,21 @@ document.querySelector('main').addEventListener('click', e => {
 const CFG = window.DQ_SUPABASE || {};
 const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.js';
 let sb = null, user = null, sentTo = '';
-const acct = document.getElementById('acct'), toastEl = document.getElementById('toast');
-const dlg = document.getElementById('login'), form = document.getElementById('loginForm');
-const emailIn = document.getElementById('email'), codeIn = document.getElementById('code');
-const msg = document.getElementById('loginMsg'), go = document.getElementById('loginGo');
+const $ = id => document.getElementById(id);
+const acct = $('acct'), toastEl = $('toast'), dlg = $('login'), form = $('loginForm');
+const emailIn = $('email'), passIn = $('pass'), codeIn = $('code'), newPassIn = $('newpass');
+const msg = $('loginMsg'), go = $('loginGo');
+const isWeb = location.protocol.startsWith('http');
+const here = () => isWeb ? location.href.split('#')[0] : undefined;
+// Proveedores que Supabase puede tener activados. Solo se muestran los que actives en tu proyecto.
+const PROVIDERS = {
+  google:['Google','#ea4335','G'], apple:['Apple','#000','A'], github:['GitHub','#24292f','GH'], discord:['Discord','#5865f2','D'],
+  azure:['Microsoft','#0078d4','M'], facebook:['Facebook','#1877f2','f'], twitter:['X','#000','X'], gitlab:['GitLab','#fc6d26','GL'],
+  twitch:['Twitch','#9146ff','T'], spotify:['Spotify','#1db954','S'], slack_oidc:['Slack','#4a154b','S'], notion:['Notion','#000','N'],
+  bitbucket:['Bitbucket','#0052cc','B'], figma:['Figma','#a259ff','F'], zoom:['Zoom','#0b5cff','Z'], kakao:['Kakao','#3a1d1d','K'],
+};
+// Estado del cuadro: mode = entrar o crear cuenta; otp = sin contraseña; step = main | code | newpass.
+const ui = { mode:'signin', otp:false, step:'main', codeType:'email' };
 
 const toast = t => { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('on'), 3500); };
 const setMsg = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
@@ -261,11 +310,12 @@ const renderAcct = () => {
   const hint = document.getElementById('mineHint');
   if (!sb) { acct.innerHTML = ''; return; }
   if (user) {
-    acct.innerHTML = `<span class="who" title="${esc(user.email)}">${esc(user.email)}</span><button class="btn ghost" id="logout">Salir</button>`;
+    const who = user.email || user.user_metadata?.full_name || user.user_metadata?.name || 'Tu cuenta';
+    acct.innerHTML = `<span class="who" title="${esc(who)}">${esc(who)}</span><button class="btn ghost" id="logout">Salir</button>`;
     hint.textContent = 'Guardados en tu cuenta: los verás en cualquier dispositivo donde entres. Pulsa la estrella para añadir o quitar.';
   } else {
-    acct.innerHTML = '<button class="btn" id="openLogin">Entrar con tu correo</button>';
-    hint.textContent = 'Guardados en este navegador. Entra con tu correo para tenerlos en todos tus dispositivos.';
+    acct.innerHTML = '<button class="btn" id="openLogin">Entrar o crear cuenta</button>';
+    hint.textContent = 'Guardados en este navegador. Entra en tu cuenta para tenerlos en todos tus dispositivos.';
   }
 };
 
@@ -286,38 +336,133 @@ const setUser = async u => {
   renderAcct(); render();
 };
 
-const showStep = code => {
-  document.getElementById('stepEmail').hidden = code;
-  document.getElementById('stepCode').hidden = !code;
-  go.textContent = code ? 'Entrar' : 'Enviarme el correo';
-  document.getElementById('loginIntro').textContent = code
-    ? `Te hemos enviado un correo a ${sentTo}. Pulsa el enlace que contiene o escribe aquí el código.`
-    : 'Te enviamos un correo para entrar, sin contraseña. Tus favoritos quedarán guardados en tu cuenta.';
+const drawDialog = () => {
+  const { mode, otp, step } = ui, up = mode === 'signup';
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.mode === mode);
+  $('tabs').hidden = step !== 'main';
+  $('stepMain').hidden = step !== 'main';
+  $('stepCode').hidden = step !== 'code';
+  $('stepNewPass').hidden = step !== 'newpass';
+  $('pwBox').hidden = otp;
+  $('forgot').hidden = up || otp;
+  $('toggleOtp').textContent = otp ? 'Prefiero usar contraseña' : `Prefiero ${up ? 'crearla' : 'entrar'} con un código por correo, sin contraseña`;
+  passIn.autocomplete = up ? 'new-password' : 'current-password';
+  $('provs').hidden = $('orLine').hidden = !$('provs').children.length;
+  $('loginIntro').textContent =
+    step === 'code' ? `Te hemos enviado un correo a ${sentTo}. ${isWeb ? 'Pulsa el enlace que trae o escribe aquí el código.' : 'Escribe aquí el código que trae.'}`
+    : step === 'newpass' ? 'Elige tu nueva contraseña.'
+    : up ? 'Créala como prefieras: con una cuenta que ya tengas, con contraseña o con un código por correo.'
+    : 'Entra para tener tus favoritos en todos tus dispositivos.';
+  go.textContent = step === 'code' ? 'Confirmar' : step === 'newpass' ? 'Guardar contraseña'
+    : otp ? 'Enviarme el código' : up ? 'Crear cuenta' : 'Entrar';
 };
+const openDialog = (step = 'main') => {
+  Object.assign(ui, { step, otp: false });
+  setMsg(''); drawDialog();
+  if (!dlg.open) dlg.showModal();
+  (step === 'newpass' ? newPassIn : emailIn).focus();
+};
+const toCode = (type, email) => {
+  sentTo = email; Object.assign(ui, { step: 'code', codeType: type });
+  codeIn.value = ''; setMsg(''); drawDialog(); codeIn.focus();
+};
+const welcome = () => { dlg.close(); toast('¡Dentro! Tus favoritos ya se guardan en tu cuenta.'); };
+const errText = (error, fallback) => {
+  if (error.status === 429) return 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.';
+  const m = (error.message || '').toLowerCase();
+  if (m.includes('invalid login')) return 'Correo o contraseña incorrectos.';
+  if (m.includes('password') && m.includes('at least')) return 'La contraseña es demasiado corta (mínimo 6 caracteres).';
+  if (m.includes('weak')) return 'Esa contraseña es demasiado fácil. Prueba con otra más larga.';
+  if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'Ahora mismo no se pueden crear cuentas nuevas.';
+  if (m.includes('provider is not enabled')) return 'Ese método de entrada no está activado.';
+  return fallback + (error.message ? ` (${error.message})` : '');
+};
+
+const loadProviders = async () => {
+  try {
+    const r = await fetch(CFG.url.replace(/\/$/, '') + '/auth/v1/settings', { headers: { apikey: CFG.anonKey } });
+    const ext = (await r.json()).external || {};
+    $('provs').innerHTML = Object.keys(PROVIDERS).filter(p => ext[p]).map(p => {
+      const [name, color, mark] = PROVIDERS[p];
+      return `<button type="button" class="prov" data-prov="${p}"><i style="background:${color}">${mark}</i>Continuar con ${name}</button>`;
+    }).join('');
+  } catch { $('provs').innerHTML = ''; }
+};
+
 acct.addEventListener('click', async e => {
-  if (e.target.id === 'openLogin') { showStep(false); setMsg(''); dlg.showModal(); emailIn.focus(); }
+  if (e.target.id === 'openLogin') openDialog();
   if (e.target.id === 'logout') { await sb.auth.signOut(); toast('Has cerrado sesión.'); }
 });
-document.getElementById('loginCancel').addEventListener('click', () => dlg.close());
+$('loginCancel').addEventListener('click', () => dlg.close());
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b) return;
+  ui.mode = b.dataset.mode; setMsg(''); drawDialog();
+});
+$('toggleOtp').addEventListener('click', () => { ui.otp = !ui.otp; setMsg(''); drawDialog(); });
+$('back').addEventListener('click', () => { ui.step = 'main'; setMsg(''); drawDialog(); });
+$('pwShow').addEventListener('click', () => {
+  const show = passIn.type === 'password'; passIn.type = show ? 'text' : 'password';
+  $('pwShow').textContent = show ? 'Ocultar' : 'Ver';
+});
+$('provs').addEventListener('click', async e => {
+  const b = e.target.closest('[data-prov]'); if (!b) return;
+  if (!isWeb) { setMsg(`Para entrar con ${PROVIDERS[b.dataset.prov][0]} abre la web publicada; desde el archivo local usa tu correo.`, true); return; }
+  const { error } = await sb.auth.signInWithOAuth({ provider: b.dataset.prov, options: { redirectTo: here() } });
+  if (error) setMsg(errText(error, 'No se pudo abrir el inicio de sesión.'), true);
+});
+$('forgot').addEventListener('click', async () => {
+  const email = emailIn.value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg('Escribe primero tu correo y vuelve a pulsar aquí.', true); emailIn.focus(); return; }
+  setMsg('Enviando…');
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: here() });
+  if (error) { setMsg(errText(error, 'No se pudo enviar el correo.'), true); return; }
+  toCode('recovery', email);
+});
+
 form.addEventListener('submit', async e => {
   e.preventDefault();
   go.disabled = true;
   try {
-    if (document.getElementById('stepCode').hidden) {
-      const email = emailIn.value.trim();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg('Escribe un correo válido.', true); return; }
-      setMsg('Enviando…');
-      const redirect = location.protocol.startsWith('http') ? location.href.split('#')[0] : undefined;
-      const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
-      if (error) { setMsg(error.status === 429 ? 'Has pedido demasiados correos. Espera un minuto y vuelve a probar.' : 'No se pudo enviar el correo: ' + error.message, true); return; }
-      sentTo = email; setMsg(''); showStep(true); codeIn.value = ''; codeIn.focus();
-    } else {
+    if (ui.step === 'code') {
       const token = codeIn.value.replace(/\D/g, '');
       if (token.length < 6) { setMsg('El código tiene 6 dígitos.', true); return; }
       setMsg('Comprobando…');
-      const { error } = await sb.auth.verifyOtp({ email: sentTo, token, type: 'email' });
-      if (error) { setMsg('Ese código no vale o ha caducado. Pide otro correo.', true); return; }
-      dlg.close(); toast('¡Dentro! Tus favoritos ya se guardan en tu cuenta.');
+      const { error } = await sb.auth.verifyOtp({ email: sentTo, token, type: ui.codeType });
+      if (error) { setMsg('Ese código no vale o ha caducado. Vuelve atrás y pide otro.', true); return; }
+      if (ui.codeType === 'recovery') { ui.step = 'newpass'; setMsg(''); drawDialog(); newPassIn.focus(); }
+      else welcome();
+      return;
+    }
+    if (ui.step === 'newpass') {
+      const { error } = await sb.auth.updateUser({ password: newPassIn.value });
+      if (error) { setMsg(errText(error, 'No se pudo cambiar la contraseña.'), true); return; }
+      newPassIn.value = ''; dlg.close(); toast('Contraseña cambiada. ¡Ya estás dentro!');
+      return;
+    }
+    const email = emailIn.value.trim(), password = passIn.value;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg('Escribe un correo válido.', true); return; }
+    if (ui.otp) {
+      setMsg('Enviando…');
+      const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: here(), shouldCreateUser: true } });
+      if (error) { setMsg(errText(error, 'No se pudo enviar el correo.'), true); return; }
+      toCode('email', email); return;
+    }
+    if (password.length < 6) { setMsg('La contraseña necesita al menos 6 caracteres.', true); return; }
+    setMsg(ui.mode === 'signup' ? 'Creando tu cuenta…' : 'Entrando…');
+    if (ui.mode === 'signup') {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: here() } });
+      if (error) { setMsg(errText(error, 'No se pudo crear la cuenta.'), true); return; }
+      if (data.session) { passIn.value = ''; welcome(); return; }
+      if (data.user && !(data.user.identities || []).length) { setMsg('Ya hay una cuenta con ese correo. Entra o recupera la contraseña.', true); return; }
+      passIn.value = ''; toCode('signup', email); // hay que confirmar el correo
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error && /not confirmed/i.test(error.message)) {
+        await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: here() } });
+        toCode('signup', email); setMsg('Aún no habías confirmado tu correo: te hemos enviado otro código.'); return;
+      }
+      if (error) { setMsg(errText(error, 'No se pudo entrar.'), true); return; }
+      passIn.value = ''; welcome();
     }
   } finally { go.disabled = false; }
 });
@@ -329,8 +474,12 @@ const initAuth = () => {
   s.onload = async () => {
     sb = window.supabase.createClient(CFG.url, CFG.anonKey);
     renderAcct();
+    loadProviders();
     // Se difiere con setTimeout: llamar a Supabase dentro de este aviso puede bloquearlo.
-    sb.auth.onAuthStateChange((_ev, session) => setTimeout(() => setUser(session?.user), 0));
+    sb.auth.onAuthStateChange((ev, session) => setTimeout(() => {
+      setUser(session?.user);
+      if (ev === 'PASSWORD_RECOVERY') openDialog('newpass'); // llegó desde el enlace de "olvidé mi contraseña"
+    }, 0));
     const { data } = await sb.auth.getSession();
     await setUser(data.session?.user);
   };
