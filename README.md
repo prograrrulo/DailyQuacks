@@ -11,8 +11,11 @@ Para usarla basta con abrir `index.html` en el navegador. Cada tarjeta abre el j
 | `index.html` | La página. |
 | `games.js` | La lista de juegos. Para añadir uno, copia una línea y cambia sus datos. |
 | `img/` | Miniaturas oficiales de cada juego. |
+| `js/app.js` | Catálogo: buscador, etiquetas y favoritos. |
+| `js/cuentas.js` | Cuentas: entrar, perfil (nickname y foto), menú, contraseña y amigos. |
 | `config.js` | Claves de Supabase para las cuentas. |
 | `supabase/setup.sql` | Tabla de favoritos y sus reglas de seguridad. |
+| `supabase/02_perfiles_amigos.sql` | Perfiles, fotos, amistades y buscador de personas. |
 
 ## Cuentas
 
@@ -25,7 +28,12 @@ Sin claves en `config.js`, la página funciona igual y guarda los favoritos solo
 
 ### Configuración en Supabase
 
-1. **Crea la tabla.** Ve a *SQL Editor* → *New query*, pega el contenido de `supabase/setup.sql` y pulsa *Run*.
+1. **Crea las tablas.** Ve a *SQL Editor* → *New query*, pega el contenido de `supabase/setup.sql` y pulsa *Run*. Después haz lo mismo con `supabase/02_perfiles_amigos.sql`, que crea:
+   - Los **perfiles**: nickname único y foto. Las fotos se guardan en la carpeta pública `avatars` de *Storage*.
+   - Las **amistades**: solicitudes y amigos. Tus amigos pueden ver tus juegos favoritos.
+   - El **buscador de personas**: busca por correo exacto o por el principio del nickname, y nunca enseña el correo de nadie.
+
+   Ejecútalos en ese orden. Si vuelves a ejecutar `setup.sql`, ejecuta después también el `02`, porque es el que deja que tus amigos vean tus favoritos.
 2. **Di desde dónde se entra.** En *Authentication* → *URL Configuration*:
    - *Site URL*: `https://prograrrulo.github.io/DailyQuacks/`
    - *Redirect URLs*: añade esa misma dirección, y también `http://localhost:*/**` si vas a probar en local con un servidor.

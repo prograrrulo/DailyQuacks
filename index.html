@@ -26,7 +26,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 header{background:var(--water)}
 .wrap{max-width:1240px;margin:0 auto}
 .top{display:flex;align-items:center;gap:16px}
-.top svg{width:clamp(60px,9vw,84px);flex:none}
+.top>svg{width:clamp(60px,9vw,84px);flex:none}
+.me svg{width:18px;flex:none}
 h1{font:700 clamp(32px,6vw,52px)/1.05 Fredoka,system-ui,sans-serif;margin:0}
 .sub{margin:4px 0 0;color:var(--soft);font-size:17px}.sub b{color:var(--ink)}
 .search{position:relative;margin-top:22px}
@@ -106,7 +107,45 @@ dialog input:focus-visible{outline:3px solid var(--beak);outline-offset:1px}
 .msg.err{color:#c0392b}
 .toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:10;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1}
-@media(max-width:600px){.top{flex-wrap:wrap}.acct{margin-left:0;width:100%;justify-content:flex-start}}
+.av{border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;color:#fff;font-family:Fredoka,sans-serif;font-weight:600;flex:none;background:#ccc}
+.menuwrap{position:relative}
+.me{display:flex;align-items:center;gap:8px;min-height:48px;padding:5px 12px 5px 6px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.me:focus-visible{outline:3px solid var(--beak);outline-offset:2px}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--beak);color:#fff;font-size:13px;font-weight:800}
+.menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:260px;background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:8px;display:flex;flex-direction:column}
+.menuhead{display:flex;align-items:center;gap:10px;padding:8px 8px 12px;border-bottom:2px solid var(--line);margin-bottom:6px}
+.menuhead div{display:flex;flex-direction:column;min-width:0}
+.menuhead b{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;overflow:hidden;text-overflow:ellipsis}
+.menuhead small{color:var(--soft);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu [role=menuitem]{display:flex;align-items:center;justify-content:space-between;text-align:left;font:600 16px Nunito,sans-serif;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}
+.menu [role=menuitem]:hover,.menu [role=menuitem]:focus-visible{background:var(--bg);outline:none}
+.menu .danger{color:#c0392b}
+.pfoto{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.pfoto .btns{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.small{font-size:14px;color:var(--soft);margin:-8px 0 14px}
+.mail{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+dialog.wide{width:min(560px,calc(100vw - 32px))}
+.sec{font:600 18px/1.2 Fredoka,sans-serif;margin:18px 0 8px}.sec small{color:var(--soft);font-size:15px}
+.people{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.person{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--bg)}
+.person b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.mini{font:700 14px/1 Nunito,sans-serif;min-height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap}
+.mini.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.mini:focus-visible{outline:3px solid var(--beak);outline-offset:2px}
+.state{font-size:14px;color:var(--soft);font-weight:700}
+.none{color:var(--soft);font-size:15px;margin:4px 0}
+.fav{grid-column:1/-1}
+.fgames{list-style:none;margin:6px 0 2px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fgames li{display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:12px;padding:6px}
+.fgames a{color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.fgames .thumb{border-radius:8px}
+.fgames .thumb.letra{font-size:28px}
+.fgames .mini{min-height:30px;font-size:13px}
+.search2{position:relative}
+.amigos-scroll{max-height:min(60vh,520px);overflow:auto;margin:0 -6px;padding:0 6px}
+@media(max-width:600px){.top{flex-wrap:wrap}.acct{margin-left:0;width:100%;justify-content:flex-start}.menu{right:auto;left:0}
+  .person{grid-template-columns:auto 1fr}.acts{grid-column:1/-1;justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
@@ -192,290 +231,65 @@ dialog input:focus-visible{outline:3px solid var(--beak);outline-offset:1px}
     </div>
   </form>
 </dialog>
+<dialog id="perfilDlg" aria-labelledby="perfilTitle">
+  <form id="perfilForm" novalidate>
+    <h2 id="perfilTitle">Tu cuenta</h2>
+    <p id="perfilIntro"></p>
+    <div class="pfoto">
+      <div id="pPrev"></div>
+      <div class="btns">
+        <button type="button" class="btn ghost" id="pCambiar">Cambiar foto</button>
+        <button type="button" class="link" id="pQuitar">Quitar foto</button>
+      </div>
+      <input type="file" id="foto" accept="image/*" hidden>
+    </div>
+    <label for="nick">Nickname</label>
+    <input id="nick" autocomplete="nickname" maxlength="20" spellcheck="false" placeholder="pato_veloz">
+    <p class="small">De 3 a 20 caracteres: letras, números, _ o . Tus amigos te encontrarán por él.</p>
+    <p class="small">Correo de la cuenta: <span class="mail" id="pEmail"></span></p>
+    <p class="msg" id="perfilMsg" role="status"></p>
+    <div class="row">
+      <button type="button" class="btn ghost" id="perfilCancel">Cancelar</button>
+      <button type="submit" class="btn" id="perfilGo">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="passDlg" aria-labelledby="passTitle">
+  <form id="passForm" novalidate>
+    <h2 id="passTitle">Cambiar contraseña</h2>
+    <p id="passIntro"></p>
+    <label for="np1">Nueva contraseña</label>
+    <input id="np1" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+    <label for="np2">Repítela</label>
+    <input id="np2" type="password" autocomplete="new-password">
+    <p class="msg" id="passMsg" role="status"></p>
+    <div class="row">
+      <button type="button" class="btn ghost" id="passCancel">Cancelar</button>
+      <button type="submit" class="btn" id="passGo">Guardar contraseña</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="amigosDlg" class="wide" aria-labelledby="amigosTitle">
+  <h2 id="amigosTitle">Amigos</h2>
+  <p>Busca a tus amigos por su correo o su nickname y mira a qué juegan.</p>
+  <form id="buscarForm" class="search2" role="search">
+    <label for="buscar">Buscar personas</label>
+    <input id="buscar" type="search" autocomplete="off" spellcheck="false" placeholder="Correo completo o nickname">
+  </form>
+  <div class="amigos-scroll">
+    <div id="resultados" aria-live="polite"></div>
+    <div id="listas"></div>
+  </div>
+  <div class="row" style="margin-top:16px"><button type="button" class="btn" id="amigosCerrar">Cerrar</button></div>
+</dialog>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
 <script src="games.js"></script>
-<script>
-{
-const GAMES = window.DQ_GAMES || [];
-const TAG_ORDER = ['Palabras','Geografía','Cultura','Números','Lógica','Historia','Cine y TV','Música','Arte','Deportes','Videojuegos','Naturaleza'];
-const DEFAULT_FAVS = ['krillion','duotrigordle','globle'];
-
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-
-const d = new Date(), day = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
-const playedNow = () => { const v = load('dq-played', {}); return v.day === day ? v.ids : []; };
-let favs = load('dq-favs', DEFAULT_FAVS);
-let tag = load('dq-tag', 'Todos');
-let query = '';
-
-document.getElementById('today').textContent = d.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'});
-
-const tags = TAG_ORDER.filter(t => GAMES.some(g => g.tags.includes(t)));
-const chipData = [['Todos', GAMES.length], ...tags.map(t => [t, GAMES.filter(g => g.tags.includes(t)).length]),
-  ['En español', GAMES.filter(g => g.lang === 'ES').length]];
-if (!chipData.some(([t]) => t === tag)) tag = 'Todos';
-const chips = document.getElementById('chips');
-const drawChips = () => chips.innerHTML = chipData.map(([t, n]) =>
-  `<button class="chip" aria-pressed="${t === tag}" data-tag="${esc(t)}">${esc(t)} <small>${n}</small></button>`).join('');
-
-const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
-const card = (g, played) => {
-  const pic = g.img
-    ? `<div class="thumb ${g.fit === 'icono' || g.fit === 'ancha' ? g.fit : ''}" style="${g.bg ? `background:${esc(g.bg)}` : ''}"><img src="${esc(g.img)}" alt="" loading="lazy"></div>`
-    : `<div class="thumb letra" style="background:${['#2a9d8f','#e76f51','#457b9d','#9b5de5'][g.name.length % 4]}">${esc(g.name[0])}</div>`;
-  const fav = favs.includes(g.id);
-  return `<article class="card${played.includes(g.id) ? ' played' : ''}">
-    <a class="hit" href="${esc(g.url)}" target="_blank" rel="noopener" data-id="${esc(g.id)}" aria-label="Jugar a ${esc(g.name)}"></a>
-    <button class="star" data-fav="${esc(g.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de' : 'Añadir a'} mis juegos: ${esc(g.name)}">${star}</button>
-    ${pic}
-    <div class="body">
-      <div class="name"><h3>${esc(g.name)}</h3><span class="done">Jugado hoy</span></div>
-      <p class="desc">${esc(g.desc)}</p>
-      <div class="tags">${g.lang === 'ES' ? '<span class="tag lang">Español</span>' : ''}${g.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-    </div>
-  </article>`;
-};
-
-const matches = g => {
-  if (tag === 'En español' ? g.lang !== 'ES' : tag !== 'Todos' && !g.tags.includes(tag)) return false;
-  if (!query) return true;
-  const hay = norm([g.name, g.desc, ...g.tags, g.lang === 'ES' ? 'español' : 'ingles'].join(' '));
-  return norm(query).split(/\s+/).every(w => hay.includes(w));
-};
-
-const render = () => {
-  const played = playedNow();
-  const list = GAMES.filter(matches);
-  const mine = list.filter(g => favs.includes(g.id));
-  const rest = list.filter(g => !favs.includes(g.id));
-  const filtering = query || tag !== 'Todos';
-  document.getElementById('gridMine').innerHTML = mine.length ? mine.map(g => card(g, played)).join('')
-    : `<div class="empty">${filtering ? 'Ninguno de tus juegos coincide con el filtro.' : 'Aún no tienes juegos guardados. Pulsa la estrella en cualquiera de abajo.'}</div>`;
-  document.getElementById('gridAll').innerHTML = rest.length ? rest.map(g => card(g, played)).join('')
-    : `<div class="empty">No hay juegos que coincidan. Prueba con otra palabra o etiqueta.</div>`;
-  document.getElementById('allHint').textContent = filtering
-    ? `${list.length} ${list.length === 1 ? 'juego coincide' : 'juegos coinciden'} con tu búsqueda.`
-    : `${rest.length} juegos diarios más para probar.`;
-};
-
-const q = document.getElementById('q'), clear = document.getElementById('clear');
-q.addEventListener('input', () => { query = q.value.trim(); clear.classList.toggle('on', !!q.value); render(); });
-clear.addEventListener('click', () => { q.value = ''; query = ''; clear.classList.remove('on'); q.focus(); render(); });
-chips.addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  tag = b.dataset.tag; save('dq-tag', tag); drawChips(); render();
-});
-document.querySelector('main').addEventListener('click', e => {
-  const s = e.target.closest('.star');
-  if (s) {
-    const id = s.dataset.fav;
-    favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
-    if (user) pushFavs(); else save('dq-favs', favs);
-    render(); return;
-  }
-  const a = e.target.closest('.hit');
-  if (a) {
-    const ids = playedNow(); if (!ids.includes(a.dataset.id)) ids.push(a.dataset.id);
-    save('dq-played', {day, ids}); a.closest('.card').classList.add('played');
-  }
-});
-// ---------- Cuentas (Supabase) ----------
-const CFG = window.DQ_SUPABASE || {};
-const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.js';
-let sb = null, user = null, sentTo = '';
-const $ = id => document.getElementById(id);
-const acct = $('acct'), toastEl = $('toast'), dlg = $('login'), form = $('loginForm');
-const emailIn = $('email'), passIn = $('pass'), codeIn = $('code'), newPassIn = $('newpass');
-const msg = $('loginMsg'), go = $('loginGo');
-const isWeb = location.protocol.startsWith('http');
-const here = () => isWeb ? location.href.split('#')[0] : undefined;
-// Formas de entrar: Google (cuando esté activado en Supabase) o correo y contraseña.
-const PROVIDERS = { google:['Google','#ea4335','G'] };
-// Estado del cuadro: mode = entrar o crear cuenta; step = main | code (confirmar correo o recuperar) | newpass.
-const ui = { mode:'signin', step:'main', codeType:'signup' };
-
-const toast = t => { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('on'), 3500); };
-const setMsg = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
-
-const renderAcct = () => {
-  const hint = document.getElementById('mineHint');
-  if (!sb) { acct.innerHTML = ''; return; }
-  if (user) {
-    const who = user.email || user.user_metadata?.full_name || user.user_metadata?.name || 'Tu cuenta';
-    acct.innerHTML = `<span class="who" title="${esc(who)}">${esc(who)}</span><button class="btn ghost" id="logout">Salir</button>`;
-    hint.textContent = 'Guardados en tu cuenta: los verás en cualquier dispositivo donde entres. Pulsa la estrella para añadir o quitar.';
-  } else {
-    acct.innerHTML = '<button class="btn" id="openLogin">Entrar o crear cuenta</button>';
-    hint.textContent = 'Guardados en este navegador. Entra en tu cuenta para tenerlos en todos tus dispositivos.';
-  }
-};
-
-const pushFavs = async () => {
-  const { error } = await sb.from('favoritos').upsert({ user_id: user.id, juegos: favs, updated_at: new Date().toISOString() });
-  if (error) toast('No se pudieron guardar tus favoritos. Inténtalo de nuevo.');
-};
-const pullFavs = async () => {
-  const { data, error } = await sb.from('favoritos').select('juegos').eq('user_id', user.id).maybeSingle();
-  if (error) { toast('No se pudieron cargar tus favoritos.'); return; }
-  if (data) favs = data.juegos;
-  else await pushFavs(); // primera vez: la cuenta empieza con los favoritos de este navegador
-};
-const setUser = async u => {
-  if ((u?.id || null) === (user?.id || null)) return;
-  user = u || null;
-  if (user) await pullFavs(); else favs = load('dq-favs', DEFAULT_FAVS);
-  renderAcct(); render();
-};
-
-const drawDialog = () => {
-  const { mode, step } = ui, up = mode === 'signup';
-  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.mode === mode);
-  $('tabs').hidden = step !== 'main';
-  $('stepMain').hidden = step !== 'main';
-  $('stepCode').hidden = step !== 'code';
-  $('stepNewPass').hidden = step !== 'newpass';
-  $('forgot').hidden = up;
-  passIn.autocomplete = up ? 'new-password' : 'current-password';
-  $('provs').hidden = $('orLine').hidden = !$('provs').children.length;
-  $('loginIntro').textContent =
-    step === 'code' ? `Te hemos enviado un correo a ${sentTo}. ${isWeb ? 'Pulsa el enlace que trae o escribe aquí el código.' : 'Escribe aquí el código que trae.'}`
-    : step === 'newpass' ? 'Elige tu nueva contraseña.'
-    : up ? ($('provs').children.length ? 'Créala con tu cuenta de Google o con tu correo y una contraseña.' : 'Créala con tu correo y una contraseña.')
-    : 'Entra para tener tus favoritos en todos tus dispositivos.';
-  go.textContent = step === 'code' ? 'Confirmar' : step === 'newpass' ? 'Guardar contraseña'
-    : up ? 'Crear cuenta' : 'Entrar';
-};
-const openDialog = (step = 'main') => {
-  ui.step = step;
-  setMsg(''); drawDialog();
-  if (!dlg.open) dlg.showModal();
-  (step === 'newpass' ? newPassIn : emailIn).focus();
-};
-const toCode = (type, email) => {
-  sentTo = email; Object.assign(ui, { step: 'code', codeType: type });
-  codeIn.value = ''; setMsg(''); drawDialog(); codeIn.focus();
-};
-const welcome = () => { dlg.close(); toast('¡Dentro! Tus favoritos ya se guardan en tu cuenta.'); };
-const errText = (error, fallback) => {
-  if (error.status === 429) return 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.';
-  const m = (error.message || '').toLowerCase();
-  if (m.includes('invalid login')) return 'Correo o contraseña incorrectos.';
-  if (m.includes('password') && m.includes('at least')) return 'La contraseña es demasiado corta (mínimo 6 caracteres).';
-  if (m.includes('weak')) return 'Esa contraseña es demasiado fácil. Prueba con otra más larga.';
-  if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'Ahora mismo no se pueden crear cuentas nuevas.';
-  if (m.includes('provider is not enabled')) return 'Ese método de entrada no está activado.';
-  return fallback + (error.message ? ` (${error.message})` : '');
-};
-
-const loadProviders = async () => {
-  try {
-    const r = await fetch(CFG.url.replace(/\/$/, '') + '/auth/v1/settings', { headers: { apikey: CFG.anonKey } });
-    const ext = (await r.json()).external || {};
-    $('provs').innerHTML = Object.keys(PROVIDERS).filter(p => ext[p]).map(p => {
-      const [name, color, mark] = PROVIDERS[p];
-      return `<button type="button" class="prov" data-prov="${p}"><i style="background:${color}">${mark}</i>Continuar con ${name}</button>`;
-    }).join('');
-  } catch { $('provs').innerHTML = ''; }
-};
-
-acct.addEventListener('click', async e => {
-  if (e.target.id === 'openLogin') openDialog();
-  if (e.target.id === 'logout') { await sb.auth.signOut(); toast('Has cerrado sesión.'); }
-});
-$('loginCancel').addEventListener('click', () => dlg.close());
-$('tabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-mode]'); if (!b) return;
-  ui.mode = b.dataset.mode; setMsg(''); drawDialog();
-});
-$('back').addEventListener('click', () => { ui.step = 'main'; setMsg(''); drawDialog(); });
-$('pwShow').addEventListener('click', () => {
-  const show = passIn.type === 'password'; passIn.type = show ? 'text' : 'password';
-  $('pwShow').textContent = show ? 'Ocultar' : 'Ver';
-});
-$('provs').addEventListener('click', async e => {
-  const b = e.target.closest('[data-prov]'); if (!b) return;
-  if (!isWeb) { setMsg(`Para entrar con ${PROVIDERS[b.dataset.prov][0]} abre la web publicada; desde el archivo local usa tu correo.`, true); return; }
-  const { error } = await sb.auth.signInWithOAuth({ provider: b.dataset.prov, options: { redirectTo: here() } });
-  if (error) setMsg(errText(error, 'No se pudo abrir el inicio de sesión.'), true);
-});
-$('forgot').addEventListener('click', async () => {
-  const email = emailIn.value.trim();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg('Escribe primero tu correo y vuelve a pulsar aquí.', true); emailIn.focus(); return; }
-  setMsg('Enviando…');
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: here() });
-  if (error) { setMsg(errText(error, 'No se pudo enviar el correo.'), true); return; }
-  toCode('recovery', email);
-});
-
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  go.disabled = true;
-  try {
-    if (ui.step === 'code') {
-      const token = codeIn.value.replace(/\D/g, '');
-      if (token.length < 6) { setMsg('El código tiene 6 dígitos.', true); return; }
-      setMsg('Comprobando…');
-      const { error } = await sb.auth.verifyOtp({ email: sentTo, token, type: ui.codeType });
-      if (error) { setMsg('Ese código no vale o ha caducado. Vuelve atrás y pide otro.', true); return; }
-      if (ui.codeType === 'recovery') { ui.step = 'newpass'; setMsg(''); drawDialog(); newPassIn.focus(); }
-      else welcome();
-      return;
-    }
-    if (ui.step === 'newpass') {
-      const { error } = await sb.auth.updateUser({ password: newPassIn.value });
-      if (error) { setMsg(errText(error, 'No se pudo cambiar la contraseña.'), true); return; }
-      newPassIn.value = ''; dlg.close(); toast('Contraseña cambiada. ¡Ya estás dentro!');
-      return;
-    }
-    const email = emailIn.value.trim(), password = passIn.value;
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg('Escribe un correo válido.', true); return; }
-    if (password.length < 6) { setMsg('La contraseña necesita al menos 6 caracteres.', true); return; }
-    setMsg(ui.mode === 'signup' ? 'Creando tu cuenta…' : 'Entrando…');
-    if (ui.mode === 'signup') {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: here() } });
-      if (error) { setMsg(errText(error, 'No se pudo crear la cuenta.'), true); return; }
-      if (data.session) { passIn.value = ''; welcome(); return; }
-      if (data.user && !(data.user.identities || []).length) { setMsg('Ya hay una cuenta con ese correo. Entra o recupera la contraseña.', true); return; }
-      passIn.value = ''; toCode('signup', email); // hay que confirmar el correo
-    } else {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error && /not confirmed/i.test(error.message)) {
-        await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: here() } });
-        toCode('signup', email); setMsg('Aún no habías confirmado tu correo: te hemos enviado otro código.'); return;
-      }
-      if (error) { setMsg(errText(error, 'No se pudo entrar.'), true); return; }
-      passIn.value = ''; welcome();
-    }
-  } finally { go.disabled = false; }
-});
-
-const initAuth = () => {
-  if (!CFG.url || !CFG.anonKey) return;
-  const s = document.createElement('script');
-  s.src = SB_LIB;
-  s.onload = async () => {
-    sb = window.supabase.createClient(CFG.url, CFG.anonKey);
-    renderAcct();
-    loadProviders();
-    // Se difiere con setTimeout: llamar a Supabase dentro de este aviso puede bloquearlo.
-    sb.auth.onAuthStateChange((ev, session) => setTimeout(() => {
-      setUser(session?.user);
-      if (ev === 'PASSWORD_RECOVERY') openDialog('newpass'); // llegó desde el enlace de "olvidé mi contraseña"
-    }, 0));
-    const { data } = await sb.auth.getSession();
-    await setUser(data.session?.user);
-  };
-  s.onerror = () => toast('No se pudo cargar el inicio de sesión. Revisa tu conexión.');
-  document.head.appendChild(s);
-};
-
-drawChips(); render(); initAuth();
-}
-</script>
+<script src="js/app.js"></script>
+<script src="js/cuentas.js"></script>
 </body>
 </html>
