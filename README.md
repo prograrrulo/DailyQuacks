@@ -1,6 +1,6 @@
 # DailyQuacks
 
-Todos tus juegos diarios en un solo sitio: Krillion, Duotrigordle, Globle y 77 más, con buscador, etiquetas y favoritos.
+Todos tus juegos diarios en un solo sitio: Krillion, Duotrigordle, Globle y 78 más, con buscador, etiquetas y favoritos.
 
 Para usarla basta con abrir `index.html` en el navegador. Cada tarjeta abre el juego en su web oficial.
 
