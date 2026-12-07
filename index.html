@@ -8,10 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: alegre y cercano, como un tablón de juegos junto a la charca.
-   IDEA: la charca de los patos; cada juego es un nenúfar-tarjeta al que saltar.
-   PICTURE: las propias tarjetas, cada una con su miniatura ilustrada.
+   IDEA: la charca de los patos; cada juego es una tarjeta a la que saltar.
+   PICTURE: las propias tarjetas con la miniatura oficial de cada juego.
    COLOUR and TYPE: agua turquesa, amarillo pato, naranja pico; Fredoka + Nunito.
-   LAYOUT: cabecera breve con el pato, rejilla de tarjetas que se apila en móvil. */
+   LAYOUT: cabecera con buscador y etiquetas, "Mis juegos" arriba y el catálogo debajo. */
 :root{color-scheme:light dark;
   --bg:light-dark(#e6f6f4,#0c2b2e);--water:light-dark(#bfe9e4,#123c40);
   --card:light-dark(#ffffff,#163e43);--ink:light-dark(#10302f,#eaf7f5);--soft:light-dark(#4b6b69,#a9c8c4);
@@ -19,137 +19,189 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-header{background:var(--water);position:relative;overflow:hidden}
-header .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px}
-header svg.duck{width:clamp(64px,10vw,96px);flex:none}
-h1{font:700 clamp(32px,6vw,52px)/1.05 Fredoka,system-ui,sans-serif;margin:0;text-wrap:balance}
-.sub{margin:6px 0 0;color:var(--soft);font-size:17px}
-.sub b{color:var(--ink)}
-.ripple{position:absolute;inset:auto -10% -40px -10%;height:80px;background:var(--bg);border-radius:50% 50% 0 0}
-main{max-width:1240px;margin:0 auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:22px}
-.card{display:flex;flex-direction:column;background:var(--card);border-radius:22px;overflow:hidden;color:inherit;text-decoration:none;
-  border:2px solid var(--line);box-shadow:0 6px 0 var(--line);transition:transform .18s ease,box-shadow .18s ease}
-.card:hover{transform:translateY(-4px);box-shadow:0 10px 0 var(--line)}
-.card:focus-visible{outline:4px solid var(--beak);outline-offset:3px}
-.thumb{aspect-ratio:16/10;display:block;width:100%}
-.body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
-.name{display:flex;align-items:center;justify-content:space-between;gap:10px}
-h2{font:600 24px/1.1 Fredoka,system-ui,sans-serif;margin:0}
-.desc{margin:0;color:var(--soft)}
-.go{margin-top:auto;padding-top:10px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px}
-.go span{display:inline-block;transition:transform .18s}
-.card:hover .go span{transform:translateX(4px)}
-.done{font:600 13px/1 Nunito,sans-serif;background:var(--duck);color:#3a2a00;border-radius:99px;padding:6px 10px;white-space:nowrap;visibility:hidden}
-.card.played .done{visibility:visible}
-footer{max-width:1240px;margin:0 auto;color:var(--soft);font-size:14px;padding-top:0}
-@media(prefers-reduced-motion:reduce){.card,.go span{transition:none}.card:hover{transform:none}}
-@media(max-width:600px){header .in{gap:12px}.sub{font-size:16px}}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+header{background:var(--water)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;align-items:center;gap:16px}
+.top svg{width:clamp(60px,9vw,84px);flex:none}
+h1{font:700 clamp(32px,6vw,52px)/1.05 Fredoka,system-ui,sans-serif;margin:0}
+.sub{margin:4px 0 0;color:var(--soft);font-size:17px}.sub b{color:var(--ink)}
+.search{position:relative;margin-top:22px}
+.search svg{position:absolute;left:16px;top:50%;translate:0 -50%;width:20px;color:var(--soft);pointer-events:none}
+.search input{width:100%;font:inherit;font-size:17px;padding:14px 48px 14px 46px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:52px}
+.search input:focus-visible{outline:3px solid var(--beak);outline-offset:2px}
+.clear{position:absolute;right:6px;top:50%;translate:0 -50%;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--soft);font-size:22px;cursor:pointer;display:none}
+.clear.on{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:600 15px/1 Nunito,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip small{font-size:13px;color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.75}
+.chip:focus-visible{outline:3px solid var(--beak);outline-offset:2px}
+h2{font:600 26px/1.1 Fredoka,system-ui,sans-serif;margin:0 0 4px}
+.hint{margin:0 0 18px;color:var(--soft)}
+section+section{margin-top:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:20px}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:20px;overflow:hidden;
+  border:2px solid var(--line);box-shadow:0 5px 0 var(--line);transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 9px 0 var(--line)}
+.card:has(.hit:focus-visible){outline:4px solid var(--beak);outline-offset:3px}
+.hit{position:absolute;inset:0;z-index:1}
+.hit:focus{outline:none}
+.thumb{aspect-ratio:16/9;width:100%;display:grid;place-items:center;overflow:hidden;background:#dfe9e8}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.icono img{width:auto;height:72%;max-width:60%;object-fit:contain;border-radius:18px}
+.thumb.ancha img{width:92%;height:auto;object-fit:contain}
+.thumb.letra{font:700 64px/1 Fredoka,sans-serif;color:#fff}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.name{display:flex;align-items:center;gap:8px;padding-right:40px}
+h3{font:600 21px/1.15 Fredoka,system-ui,sans-serif;margin:0}
+.desc{margin:0;color:var(--soft);font-size:15.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--soft)}
+.tag.lang{background:var(--duck);color:#3a2a00}
+.done{font-size:13px;font-weight:700;background:var(--beak);color:#fff;border-radius:99px;padding:3px 9px;white-space:nowrap;display:none}
+.card.played .done{display:inline-block}
+.star{position:absolute;z-index:2;right:10px;margin:0;width:44px;height:44px;border-radius:14px;border:0;cursor:pointer;
+  background:rgba(255,255,255,.92);color:#8a9a98;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.18);top:10px}
+.star svg{width:24px}
+.star[aria-pressed=true]{color:#e8a400}
+.star[aria-pressed=true] path{fill:currentColor}
+.star:focus-visible{outline:3px solid var(--beak);outline-offset:2px}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:28px;text-align:center;color:var(--soft)}
+footer{color:var(--soft);font-size:14px;padding-top:0}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
 <body>
 <header class="band">
-  <div class="in">
-    <svg class="duck" viewBox="0 0 100 90" aria-hidden="true">
-      <ellipse cx="52" cy="80" rx="40" ry="6" fill="#000" opacity=".12"/>
-      <path d="M14 58c0-14 14-22 32-22h18c10 0 18 8 18 18 0 14-14 24-34 24S14 72 14 58z" fill="#ffc93c"/>
-      <path d="M24 60c8 6 22 7 34 2" stroke="#e0a81e" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <circle cx="66" cy="30" r="19" fill="#ffc93c"/>
-      <path d="M82 30c8-1 14 1 16 5-4 4-10 5-17 3z" fill="#ff8a3d"/>
-      <circle cx="71" cy="25" r="3.6" fill="#10302f"/><circle cx="72.2" cy="23.8" r="1.2" fill="#fff"/>
-      <path d="M56 16c4-6 12-7 16-3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
-    </svg>
-    <div>
-      <h1>DailyQuacks</h1>
-      <p class="sub">Tus juegos diarios en un solo sitio · <b id="today"></b></p>
+  <div class="wrap">
+    <div class="top">
+      <svg viewBox="0 0 100 90" aria-hidden="true">
+        <ellipse cx="52" cy="80" rx="40" ry="6" fill="#000" opacity=".12"/>
+        <path d="M14 58c0-14 14-22 32-22h18c10 0 18 8 18 18 0 14-14 24-34 24S14 72 14 58z" fill="#ffc93c"/>
+        <path d="M24 60c8 6 22 7 34 2" stroke="#e0a81e" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="66" cy="30" r="19" fill="#ffc93c"/>
+        <path d="M82 30c8-1 14 1 16 5-4 4-10 5-17 3z" fill="#ff8a3d"/>
+        <circle cx="71" cy="25" r="3.6" fill="#10302f"/><circle cx="72.2" cy="23.8" r="1.2" fill="#fff"/>
+      </svg>
+      <div>
+        <h1>DailyQuacks</h1>
+        <p class="sub">Tus juegos diarios en un solo sitio · <b id="today"></b></p>
+      </div>
     </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="q" type="search" placeholder="Busca un juego: banderas, películas, palabras…" aria-label="Buscar juegos" autocomplete="off">
+      <button class="clear" id="clear" aria-label="Borrar búsqueda">×</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por etiqueta"></div>
   </div>
-  <div class="ripple"></div>
 </header>
 
-<main class="band">
-  <div class="grid" id="grid"></div>
-</main>
-<footer class="band">Cada tarjeta abre el juego en su web oficial. Las que ya has abierto hoy quedan marcadas.</footer>
+<main class="band"><div class="wrap">
+  <section id="mine">
+    <h2>Mis juegos</h2>
+    <p class="hint">Los que juegas cada día. Pulsa la estrella de cualquier juego para añadirlo o quitarlo.</p>
+    <div class="grid" id="gridMine"></div>
+  </section>
+  <section id="all">
+    <h2 id="allTitle">Descubre más</h2>
+    <p class="hint" id="allHint"></p>
+    <div class="grid" id="gridAll"></div>
+  </section>
+</div></main>
+<footer class="band"><div class="wrap">Cada tarjeta abre el juego en su web oficial, en una pestaña nueva. Los juegos abiertos hoy quedan marcados. Las miniaturas son la imagen oficial de cada web.</div></footer>
 
+<script src="games.js"></script>
 <script>
 {
-// Para añadir un juego: copia un bloque, cambia id, nombre, url, descripción y elige una miniatura.
-const GAMES = [
-  {id:'krillion', name:'Krillion', url:'https://krillion.io',
-   desc:'Siete preguntas, 25 segundos cada una. Gana más puntos quien da la respuesta más rara.', art:'dive'},
-  {id:'duotrigordle', name:'Duotrigordle', url:'https://duotrigordle.com',
-   desc:'Adivina 32 palabras de cinco letras a la vez, con solo 37 intentos.', art:'grid'},
-  {id:'globle', name:'Globle', url:'https://globle-game.com',
-   desc:'Encuentra el país secreto: cada país que pruebas se colorea según lo cerca que estás.', art:'globe'},
-];
+const GAMES = window.DQ_GAMES || [];
+const TAG_ORDER = ['Palabras','Geografía','Cultura','Números','Lógica','Historia','Cine y TV','Música','Arte','Deportes','Videojuegos','Naturaleza'];
+const DEFAULT_FAVS = ['krillion','duotrigordle','globle'];
 
-const ART = {
-  dive: () => {
-    const bub = [[40,120,7],[58,92,4],[70,140,10],[262,70,6],[280,110,9],[250,135,4]].map(([x,y,r])=>
-      `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#bff3ff" stroke-width="2" opacity=".8"/>`).join('');
-    return `<rect width="320" height="200" fill="#0a4b7a"/><rect y="0" width="320" height="200" fill="url(#gd)"/>
-      <path d="M0 40q40-14 80 0t80 0 80 0 80 0V0H0z" fill="#5fd0e8" opacity=".35"/>${bub}
-      <circle cx="160" cy="104" r="52" fill="#0d3a5e" stroke="#ffc93c" stroke-width="10" stroke-dasharray="230 400" stroke-linecap="round" transform="rotate(-90 160 104)"/>
-      <text x="160" y="104" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-weight="700" font-size="44" fill="#fff">25s</text>
-      <g fill="#ffc93c">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${112+i*16}" cy="180" r="5" opacity="${i<3?1:.35}"/>`).join('')}</g>
-      <defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b7fb8" stop-opacity=".6"/><stop offset="1" stop-color="#062c4a"/></linearGradient></defs>`;
-  },
-  grid: () => {
-    const cols = ['#6aaa64','#c9b458','#3a3a3c','#3a3a3c','#3a3a3c'];
-    let s = '<rect width="320" height="200" fill="#121213"/>', seed = 7;
-    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    for (let b = 0; b < 16; b++) {
-      const bx = 14 + (b % 8) * 37.5, by = 22 + Math.floor(b / 8) * 86;
-      for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
-        const solved = r === 4 && b % 3 !== 1;
-        const f = solved ? '#6aaa64' : cols[Math.floor(rnd() * cols.length)];
-        s += `<rect x="${bx + c * 6.6}" y="${by + r * 13}" width="5.6" height="11" rx="1.2" fill="${f}"/>`;
-      }
-    }
-    return s;
-  },
-  globe: () => {
-    const blobs = [[128,78,26,'#ffd6c9'],[184,96,22,'#ff9b73'],[150,130,24,'#ff5a36'],[205,140,14,'#b3001b'],[110,128,15,'#ffe8de']]
-      .map(([x,y,r,f])=>`<path d="M${x-r} ${y}q${r*.4}-${r} ${r} -${r*.9}t${r} ${r*.7}-${r*.6} ${r} -${r*1.4}-${r*.4}z" fill="${f}"/>`).join('');
-    return `<rect width="320" height="200" fill="#081a33"/>
-      ${[[30,30],[290,40],[60,170],[270,165],[250,20],[20,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff" opacity=".7"/>`).join('')}
-      <circle cx="160" cy="104" r="80" fill="#2b74c9"/><clipPath id="gc"><circle cx="160" cy="104" r="80"/></clipPath>
-      <g clip-path="url(#gc)"><path d="M70 60q30-20 50 0t40 30 30-40 60 10v80H70z" fill="#3d8c5a" opacity=".55"/>${blobs}
-      <circle cx="132" cy="74" r="80" fill="#fff" opacity=".08"/></g>
-      <circle cx="160" cy="104" r="80" fill="none" stroke="#9cc8ff" stroke-width="2" opacity=".6"/>`;
-  },
-};
-
-const day = (() => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; })();
-const store = {
-  get() { try { const v = JSON.parse(localStorage.getItem('dq-played') || '{}'); return v.day === day ? v : {day, ids:[]}; } catch { return {day, ids:[]}; } },
-  add(id) { const v = this.get(); if (!v.ids.includes(id)) v.ids.push(id); try { localStorage.setItem('dq-played', JSON.stringify(v)); } catch {} },
-};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-document.getElementById('today').textContent =
-  new Date().toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'});
+const d = new Date(), day = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const playedNow = () => { const v = load('dq-played', {}); return v.day === day ? v.ids : []; };
+let favs = load('dq-favs', DEFAULT_FAVS);
+let tag = load('dq-tag', 'Todos');
+let query = '';
 
-const grid = document.getElementById('grid');
-const render = () => {
-  const played = store.get().ids;
-  grid.innerHTML = GAMES.map(g => `
-    <a class="card${played.includes(g.id) ? ' played' : ''}" href="${esc(g.url)}" target="_blank" rel="noopener" data-id="${esc(g.id)}">
-      <svg class="thumb" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Miniatura de ${esc(g.name)}">${ART[g.art]()}</svg>
-      <div class="body">
-        <div class="name"><h2>${esc(g.name)}</h2><span class="done">Jugado hoy</span></div>
-        <p class="desc">${esc(g.desc)}</p>
-        <div class="go">Jugar <span>→</span></div>
-      </div>
-    </a>`).join('');
+document.getElementById('today').textContent = d.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'});
+
+const tags = TAG_ORDER.filter(t => GAMES.some(g => g.tags.includes(t)));
+const chipData = [['Todos', GAMES.length], ...tags.map(t => [t, GAMES.filter(g => g.tags.includes(t)).length]),
+  ['En español', GAMES.filter(g => g.lang === 'ES').length]];
+if (!chipData.some(([t]) => t === tag)) tag = 'Todos';
+const chips = document.getElementById('chips');
+const drawChips = () => chips.innerHTML = chipData.map(([t, n]) =>
+  `<button class="chip" aria-pressed="${t === tag}" data-tag="${esc(t)}">${esc(t)} <small>${n}</small></button>`).join('');
+
+const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+const card = (g, played) => {
+  const pic = g.img
+    ? `<div class="thumb ${g.fit === 'icono' || g.fit === 'ancha' ? g.fit : ''}" style="${g.bg ? `background:${esc(g.bg)}` : ''}"><img src="${esc(g.img)}" alt="" loading="lazy"></div>`
+    : `<div class="thumb letra" style="background:${['#2a9d8f','#e76f51','#457b9d','#9b5de5'][g.name.length % 4]}">${esc(g.name[0])}</div>`;
+  const fav = favs.includes(g.id);
+  return `<article class="card${played.includes(g.id) ? ' played' : ''}">
+    <a class="hit" href="${esc(g.url)}" target="_blank" rel="noopener" data-id="${esc(g.id)}" aria-label="Jugar a ${esc(g.name)}"></a>
+    <button class="star" data-fav="${esc(g.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de' : 'Añadir a'} mis juegos: ${esc(g.name)}">${star}</button>
+    ${pic}
+    <div class="body">
+      <div class="name"><h3>${esc(g.name)}</h3><span class="done">Jugado hoy</span></div>
+      <p class="desc">${esc(g.desc)}</p>
+      <div class="tags">${g.lang === 'ES' ? '<span class="tag lang">Español</span>' : ''}${g.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+    </div>
+  </article>`;
 };
-grid.addEventListener('click', e => {
-  const a = e.target.closest('.card');
-  if (a) { store.add(a.dataset.id); a.classList.add('played'); }
+
+const matches = g => {
+  if (tag === 'En español' ? g.lang !== 'ES' : tag !== 'Todos' && !g.tags.includes(tag)) return false;
+  if (!query) return true;
+  const hay = norm([g.name, g.desc, ...g.tags, g.lang === 'ES' ? 'español' : 'ingles'].join(' '));
+  return norm(query).split(/\s+/).every(w => hay.includes(w));
+};
+
+const render = () => {
+  const played = playedNow();
+  const list = GAMES.filter(matches);
+  const mine = list.filter(g => favs.includes(g.id));
+  const rest = list.filter(g => !favs.includes(g.id));
+  const filtering = query || tag !== 'Todos';
+  document.getElementById('gridMine').innerHTML = mine.length ? mine.map(g => card(g, played)).join('')
+    : `<div class="empty">${filtering ? 'Ninguno de tus juegos coincide con el filtro.' : 'Aún no tienes juegos guardados. Pulsa la estrella en cualquiera de abajo.'}</div>`;
+  document.getElementById('gridAll').innerHTML = rest.length ? rest.map(g => card(g, played)).join('')
+    : `<div class="empty">No hay juegos que coincidan. Prueba con otra palabra o etiqueta.</div>`;
+  document.getElementById('allHint').textContent = filtering
+    ? `${list.length} ${list.length === 1 ? 'juego coincide' : 'juegos coinciden'} con tu búsqueda.`
+    : `${rest.length} juegos diarios más para probar.`;
+};
+
+const q = document.getElementById('q'), clear = document.getElementById('clear');
+q.addEventListener('input', () => { query = q.value.trim(); clear.classList.toggle('on', !!q.value); render(); });
+clear.addEventListener('click', () => { q.value = ''; query = ''; clear.classList.remove('on'); q.focus(); render(); });
+chips.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  tag = b.dataset.tag; save('dq-tag', tag); drawChips(); render();
 });
-render();
+document.querySelector('main').addEventListener('click', e => {
+  const s = e.target.closest('.star');
+  if (s) {
+    const id = s.dataset.fav;
+    favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+    save('dq-favs', favs); render(); return;
+  }
+  const a = e.target.closest('.hit');
+  if (a) {
+    const ids = playedNow(); if (!ids.includes(a.dataset.id)) ids.push(a.dataset.id);
+    save('dq-played', {day, ids}); a.closest('.card').classList.add('played');
+  }
+});
+drawChips(); render();
 }
 </script>
 </body>
